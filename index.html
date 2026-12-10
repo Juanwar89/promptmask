@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptMask - Local Reversible PII &amp; Secret Scrubber for ChatGPT, Claude &amp; Gemini</title>
+  <meta name="description" content="Mask emails, phone numbers, Tax IDs (NIT/RFC/RUT/SSN), client names, and API keys locally before pasting into ChatGPT, Claude, or Gemini — then restore real values in 1 click.">
+  <meta property="og:title" content="PromptMask - Local Reversible PII &amp; API Key Scrubber for AI Prompts">
+  <meta property="og:description" content="Anonymize contracts, emails, SQL dumps, and code locally before sending to AI chatbots, and restore real names/IDs from the AI reply in 1 click.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://juanwar89.github.io/promptmask/">
+  <link rel="canonical" href="https://juanwar89.github.io/promptmask/">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-left">
+      <span class="app-mark" aria-hidden="true">PM</span>
+      <div class="app-title-group">
+        <h1 class="app-title">PromptMask</h1>
+        <span class="app-sub" data-i18n="privacyBadge">100% browser-local · nothing leaves your PC</span>
+      </div>
+    </div>
+
+    <div class="appbar-right">
+      <button type="button" class="btn btn-subtle" id="loadSampleBtn" data-i18n="loadSampleBtn">Load sample</button>
+      <button type="button" class="btn btn-solid" id="copyMaskedBtn" data-i18n="copyMaskedBtn">Copy safe prompt</button>
+      <span class="v-sep" aria-hidden="true"></span>
+      <button type="button" class="btn btn-subtle" id="openProModalBtn" data-i18n="proBtn">Pro</button>
+      <button type="button" class="btn btn-subtle" id="langToggleBtn">ES</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter & Custom Entity Toolbar -->
+    <section class="toolbar-card">
+      <div class="filter-row">
+        <span class="toolbar-lbl" data-i18n="detectLabel">Mask:</span>
+        <label class="chk-pill"><input type="checkbox" id="chkSecrets" checked> <span data-i18n="optSecrets">API Keys / Tokens</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkEmails" checked> <span data-i18n="optEmails">Emails</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkTaxIds" checked> <span data-i18n="optTaxIds">Tax / Gov IDs (NIT, RFC, RUT, SSN)</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkPhones" checked> <span data-i18n="optPhones">Phones</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkCards" checked> <span data-i18n="optCards">Cards / IBAN</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkIps" checked> <span data-i18n="optIps">IPs</span></label>
+      </div>
+
+      <div class="custom-row">
+        <label class="toolbar-lbl" for="customTermsInput" data-i18n="customLabel">Custom names:</label>
+        <input type="text" id="customTermsInput" class="text-input custom-input" placeholder="e.g. Acme Corp, Carlos Perez, Project Orion (comma-separated)">
+        <span class="quota-tag" id="termsQuotaPill">Free: up to 5 custom terms</span>
+        <input type="file" id="fileInput" class="is-hidden" accept=".txt,.md,.csv,.json,.log,.sql,.env">
+        <button type="button" class="btn btn-subtle btn-sm" id="loadFileBtn" data-i18n="loadFileBtn">Open file</button>
+      </div>
+    </section>
+
+    <!-- Two-Column Reversible Workbench -->
+    <section class="workbench">
+      <div class="pane">
+        <div class="pane-head">
+          <div class="pane-title-wrap">
+            <strong data-i18n="leftPaneTitle">1. Original Sensitive Text</strong>
+            <span class="pane-hint" data-i18n="leftPaneHint">Paste contracts, emails, logs, or code here.</span>
+          </div>
+          <button type="button" class="btn btn-text btn-sm" id="clearInputBtn" data-i18n="clearBtn">Clear</button>
+        </div>
+        <textarea id="sourceInput" class="editor-area" spellcheck="false" placeholder="Paste text containing client names, NIT/SSN, emails, or API keys..."></textarea>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" id="tabMaskedBtn" role="tab" aria-selected="true" data-i18n="tabMasked">2. Safe for AI</button>
+            <button type="button" class="tab-btn" id="tabRestoreBtn" role="tab" aria-selected="false" data-i18n="tabRestore">3. Restore AI Reply</button>
+          </div>
+          <span class="count-badge" id="maskedCountBadge">0 masked</span>
+        </div>
+
+        <!-- Mode A: Safe Masked Output -->
+        <div id="maskedView" class="pane-body">
+          <textarea id="maskedOutput" class="editor-area is-readonly" readonly spellcheck="false" placeholder="Masked output safe to paste into ChatGPT, Claude, or Gemini appears here..."></textarea>
+        </div>
+
+        <!-- Mode B: Restore AI Reply -->
+        <div id="restoreView" class="pane-body is-hidden">
+          <div class="restore-split">
+            <div class="restore-block">
+              <label class="mini-lbl" for="aiReplyInput" data-i18n="restoreInputLabel">Paste the AI response containing [EMAIL_1], [ENTITY_1], etc.:</label>
+              <textarea id="aiReplyInput" class="editor-area editor-sm" spellcheck="false" placeholder="Paste ChatGPT / Claude / Gemini reply here..."></textarea>
+            </div>
+            <div class="restore-block">
+              <div class="restore-out-head">
+                <span class="mini-lbl" data-i18n="restoreOutputLabel">Restored with real values (local only):</span>
+                <button type="button" class="btn btn-solid btn-sm" id="copyRestoredBtn" data-i18n="copyRestoredBtn">Copy restored</button>
+              </div>
+              <textarea id="restoredOutput" class="editor-area editor-sm is-readonly" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Reversible Vault Table -->
+    <section class="vault-panel">
+      <div class="pane-head">
+        <div class="pane-title-wrap">
+          <strong data-i18n="vaultTitle">Local Replacement Vault</strong>
+          <span class="pane-hint" data-i18n="vaultHint">Kept strictly in browser RAM so you can restore AI answers in 1 click.</span>
+        </div>
+        <button type="button" class="btn btn-subtle btn-sm" id="exportAuditBtn" data-i18n="exportAuditBtn">Export Audit JSON [Pro]</button>
+      </div>
+      <div class="vault-scroll">
+        <table class="vault-table">
+          <thead>
+            <tr>
+              <th data-i18n="colToken">Placeholder</th>
+              <th data-i18n="colCategory">Type</th>
+              <th data-i18n="colOriginal">Original Value (Local Only)</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Subtle Post-Value Feedback & Star Strip (only shown after masking >= 1 item) -->
+      <div class="feedback-strip is-hidden" id="postValueStrip">
+        <span data-i18n="feedbackPrompt">Protected sensitive data before sending to AI?</span>
+        <div class="feedback-links">
+          <a href="https://github.com/Juanwar89/promptmask" target="_blank" rel="noopener noreferrer" class="fb-link" data-i18n="starCta">★ Star on GitHub</a>
+          <a href="https://github.com/Juanwar89/promptmask/issues/new?template=feedback_or_pattern.yml" target="_blank" rel="noopener noreferrer" class="fb-link" data-i18n="reportPatternCta">Suggest new ID pattern / Feedback</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes-section">
+      <h2 class="notes-heading" data-i18n="notesTitle">How Local Reversible Masking Works</h2>
+      <div class="notes-list">
+        <div class="note-row">
+          <strong data-i18n="note1Q">Why AI chatbots cannot do this themselves</strong>
+          <p data-i18n="note1A">Once you paste a client contract, invoice, or .env file into ChatGPT, Claude, or Gemini, the raw text has already been uploaded. PromptMask scrubs sensitive fields locally in your browser before you copy.</p>
+        </div>
+        <div class="note-row">
+          <strong data-i18n="note2Q">Deterministic round-trip restore</strong>
+          <p data-i18n="note2A">Every unique secret or client name receives a stable token like [EMAIL_1] or [ENTITY_1]. When the AI replies using those placeholders, switch to Restore AI Reply to put real values back locally.</p>
+        </div>
+        <div class="note-row">
+          <strong data-i18n="note3Q">Honest limitations</strong>
+          <p data-i18n="note3A">Pattern detection catches standard API keys, emails, phones, IPs, cards, and US/LATAM/EU Tax IDs automatically. For arbitrary people or company names, add them in the Custom names box above.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>PromptMask v1.0 · Client-side utility</span>
+    <div class="footer-links">
+      <a href="https://juanwar89.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="portfolioLink">More local-first tools</a>
+      <a href="https://github.com/Juanwar89/promptmask" target="_blank" rel="noopener noreferrer">Source (GitHub)</a>
+      <a href="https://ko-fi.com/juanwar89" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+    </div>
+  </footer>
+
+  <!-- Pro Modal -->
+  <div class="modal-backdrop is-hidden" id="proModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+      <div class="modal-head">
+        <h2 id="proModalTitle" data-i18n="proModalTitle">PromptMask Pro</h2>
+        <button type="button" class="close-btn" id="closeProModalBtn" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-p" data-i18n="proModalDesc">Instant masking and 1-click restore are free forever. Pro unlocks team workflow features:</p>
+        <ul class="pro-list">
+          <li data-i18n="proFeat1">Unlimited custom company &amp; client entity names (Free: 5)</li>
+          <li data-i18n="proFeat2">Redaction Audit JSON export for compliance records</li>
+          <li data-i18n="proFeat3">Offline license key validation (no account required)</li>
+        </ul>
+
+        <div class="license-box">
+          <label class="mini-lbl" for="proKeyInput" data-i18n="proKeyLabel">License key</label>
+          <div class="license-row">
+            <input type="text" id="proKeyInput" class="text-input" placeholder="PM-PRO-XXXX-XXXX">
+            <button type="button" class="btn btn-dark btn-sm" id="activateProBtn" data-i18n="activateBtn">Unlock</button>
+          </div>
+          <div class="license-status" id="proStatusText"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a href="https://juanwar89.github.io/" target="_blank" rel="noopener noreferrer" class="btn btn-subtle btn-sm" data-i18n="customInquiryBtn">Custom enterprise tool</a>
+        <a href="https://ko-fi.com/juanwar89" target="_blank" rel="noopener noreferrer" class="btn btn-solid btn-sm" data-i18n="getProBtn">Get Pro key ($9)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast is-hidden" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script src="./assets/masker.js"></script>
+  <script src="./assets/license_gate.js"></script>
+  <script src="./assets/app.js"></script>
+  <script data-goatcounter="https://juanwar89.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

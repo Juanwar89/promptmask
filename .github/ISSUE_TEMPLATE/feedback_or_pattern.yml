@@ -1,0 +1,19 @@
+name: Suggest ID Pattern / Feedback
+description: Request a new secret/Tax ID pattern or report an edge case in PromptMask
+title: "[Pattern/Feedback]: "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What secret or ID pattern should PromptMask detect?
+      placeholder: "e.g. Brazilian CPF/CNPJ, Stripe webhook secret whsec_..., or false positive report."
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Synthetic / fake example (NEVER paste real keys or real client data!)
+      placeholder: "Paste a fake example string that matches the format."
+    validations:
+      required: false
