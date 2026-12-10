@@ -38,6 +38,7 @@
       <div class="filter-row">
         <span class="toolbar-lbl" data-i18n="detectLabel">Mask:</span>
         <label class="chk-pill"><input type="checkbox" id="chkSecrets" checked> <span data-i18n="optSecrets">API Keys / Tokens</span></label>
+        <label class="chk-pill"><input type="checkbox" id="chkEnv" checked> <span data-i18n="optEnv">.env / DB URLs</span></label>
         <label class="chk-pill"><input type="checkbox" id="chkEmails" checked> <span data-i18n="optEmails">Emails</span></label>
         <label class="chk-pill"><input type="checkbox" id="chkTaxIds" checked> <span data-i18n="optTaxIds">Tax / Gov IDs (NIT, RFC, RUT, SSN)</span></label>
         <label class="chk-pill"><input type="checkbox" id="chkPhones" checked> <span data-i18n="optPhones">Phones</span></label>
@@ -78,6 +79,9 @@
 
         <!-- Mode A: Safe Masked Output -->
         <div id="maskedView" class="pane-body">
+          <div class="subbar">
+            <label class="chk-inline"><input type="checkbox" id="chkPreserveRule" checked> <span data-i18n="preserveRuleLabel">Include AI instruction to keep [PLACEHOLDERS] intact on copy</span></label>
+          </div>
           <textarea id="maskedOutput" class="editor-area is-readonly" readonly spellcheck="false" placeholder="Masked output safe to paste into ChatGPT, Claude, or Gemini appears here..."></textarea>
         </div>
 
@@ -152,8 +156,9 @@
   </main>
 
   <footer class="footer container">
-    <span>PromptMask v1.0 · Client-side utility</span>
+    <span>PromptMask v1.1 · Client-side utility</span>
     <div class="footer-links">
+      <a href="./anonymize-for-chatgpt-claude.html" data-i18n="guideLink">Privacy Guide</a>
       <a href="https://juanwar89.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="portfolioLink">More local-first tools</a>
       <a href="https://github.com/Juanwar89/promptmask" target="_blank" rel="noopener noreferrer">Source (GitHub)</a>
       <a href="https://ko-fi.com/juanwar89" target="_blank" rel="noopener noreferrer">Ko-fi</a>

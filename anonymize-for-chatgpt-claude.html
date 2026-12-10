@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Anonymize Contracts, Client Data &amp; API Keys Before Pasting Into ChatGPT, Claude, or Gemini</title>
+  <meta name="description" content="Step-by-step guide to scrubbing emails, phone numbers, Tax IDs (SSN/NIT/RFC/RUT), .env secrets, and API keys locally before sending prompts to AI chatbots, with 1-click reversible restore.">
+  <link rel="canonical" href="https://juanwar89.github.io/promptmask/anonymize-for-chatgpt-claude.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-left">
+      <a href="./" class="app-mark" aria-label="PromptMask">PM</a>
+      <div class="app-title-group">
+        <strong class="app-title">PromptMask</strong>
+        <span class="app-sub">Practical Guide: Reversible Local Prompt Privacy</span>
+      </div>
+    </div>
+    <div class="appbar-right">
+      <a href="./" class="btn btn-solid">Open PromptMask Free</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="vault-panel">
+      <div class="pane-head">
+        <div class="pane-title-wrap">
+          <h1>How to Redact PII, Contracts &amp; .env Secrets Before Using ChatGPT, Claude, or Gemini</h1>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="notes-list">
+          <div class="note-row">
+            <h2>1. Why you cannot ask the AI chatbot to anonymize for you</h2>
+            <p>Asking ChatGPT or Claude to "ignore the client name and API keys" does not protect privacy: the moment you press Enter, the unredacted text has already left your machine. Redaction must happen locally in your browser before copying the prompt.</p>
+          </div>
+
+          <div class="note-row">
+            <h2>2. What PromptMask scrubs automatically in RAM</h2>
+            <p><strong>Developer secrets:</strong> OpenAI (sk-), Google (AIza), GitHub (ghp_), AWS (AKIA), Slack tokens, JWTs, database connection URLs (postgres://, mongodb://), and .env PASSWORD/SECRET values while keeping variable names intact for debugging.<br>
+            <strong>Personal &amp; legal PII:</strong> Emails, phone numbers, IPv4 addresses, credit cards/IBANs, Tax/Gov IDs (US SSN/EIN, Colombia NIT, Mexico RFC, Chile RUT, Spain NIF/CIF), plus your own custom client or company names.</p>
+          </div>
+
+          <div class="note-row">
+            <h2>3. Round-trip reversible workflow (3 clicks)</h2>
+            <p>1) Paste your raw contract, email, or .env into <a href="./" class="fb-link">PromptMask</a>.<br>
+            2) Click <strong>Copy safe prompt</strong> (keeps the 1-line instruction telling the AI not to alter [EMAIL_1] / [ENTITY_1] tokens).<br>
+            3) Paste the AI's reply into <strong>3. Restore AI Reply</strong> to swap your real names, emails, and IDs back locally on your computer.</p>
+          </div>
+
+          <div class="note-row">
+            <h2>4. Zero servers, verifiable open-source code</h2>
+            <p>PromptMask has no backend API and no third-party UI frameworks. Every commit is checked by 13 automated Headless Chrome E2E tests in public GitHub Actions.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer container">
+    <span>PromptMask v1.1 · 100% browser-local utility</span>
+    <div class="footer-links">
+      <a href="./">Back to PromptMask</a>
+      <a href="https://juanwar89.github.io/invoice2sheet-local/">Invoice2Sheet (Local PDF to Excel)</a>
+      <a href="https://github.com/Juanwar89/promptmask" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script data-goatcounter="https://juanwar89.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

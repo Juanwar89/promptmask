@@ -209,6 +209,21 @@ body {
 
 .pane-body { display: flex; flex-direction: column; flex: 1; }
 
+.subbar {
+  padding: 6px 12px;
+  background: #f9fafb;
+  border-bottom: 1px solid #f0f1f3;
+}
+.chk-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+.chk-inline input { margin: 0; accent-color: var(--accent); }
+
 .editor-area {
   width: 100%;
   min-height: 280px;

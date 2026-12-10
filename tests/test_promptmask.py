@@ -70,7 +70,21 @@ RUNNER_JS = r"""
     check("Email_and_phone_masked", !masked.includes("carlos.mendoza@clinicadelsur.co") && !masked.includes("312 555 0199") && masked.includes("[EMAIL_1]") && masked.includes("[PHONE_1]"));
     check("Tax_IDs_CO_MX_CL_masked", !masked.includes("901.442.810-3") && !masked.includes("XAXX010101000") && !masked.includes("76.123.456-K") && masked.includes("[TAX_ID_1]"));
     check("IP_address_masked", !masked.includes("192.168.42.18") && masked.includes("[IP_1]"));
-    check("Vault_populated", entries.length >= 8, "entries=" + entries.length);
+    check(
+      "Env_and_DB_URL_masked_preserving_key_name",
+      masked.includes("DATABASE_URL=[DB_URL_1]") &&
+        masked.includes("WEBHOOK_SIGNING_SECRET=[ENV_SECRET_1]") &&
+        !masked.includes("S3cr3tPass!") &&
+        !masked.includes("live_signing_9988776655"),
+      masked
+    );
+    const copyPayload = window.PromptMaskApp.buildSafeCopyPayload();
+    check(
+      "Preserve_instruction_prepended_on_copy",
+      copyPayload.includes("keep bracketed placeholders") && copyPayload.includes("[EMAIL_1]"),
+      copyPayload.slice(0, 140)
+    );
+    check("Vault_populated", entries.length >= 10, "entries=" + entries.length);
 
     // 3. Round-trip reversible restore of AI reply
     document.getElementById("tabRestoreBtn").click();
@@ -185,7 +199,7 @@ class PromptMaskTestCase(unittest.TestCase):
                 )
                 rep = json.loads(raw)
                 self.assertTrue(rep["ok"], f"PromptMask E2E errors:\n{json.dumps(rep, indent=2)}")
-                self.assertEqual(len(rep["assertions"]), 11)
+                self.assertEqual(len(rep["assertions"]), 13)
             finally:
                 httpd.shutdown()
                 httpd.server_close()

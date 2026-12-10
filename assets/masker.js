@@ -62,6 +62,7 @@
     const opts = Object.assign(
       {
         secrets: true,
+        envSecrets: true,
         emails: true,
         taxIds: true,
         cards: true,
@@ -102,6 +103,22 @@
       const re = new RegExp(escapeRegex(term), "gi");
       output = output.replace(re, (match) => registerToken("ENTITY", match));
     });
+
+    // 1.5 .env secret values & DB connection URIs (keep env key names intact for debugging)
+    if (opts.envSecrets) {
+      output = output.replace(
+        /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^\s'"`]+/gi,
+        (match) => registerToken("DB_URL", match)
+      );
+      output = output.replace(
+        /^(\s*[A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|TOKEN|PRIVATE_KEY|API_KEY|AUTH_KEY|CLIENT_SECRET)[A-Z0-9_]*\s*=\s*)(["']?)([^"'\r\n#]+)(\2)/gim,
+        (_full, prefix, quote, val, endQuote) => {
+          const trimmed = String(val || "").trim();
+          if (!trimmed || /^\[[A-Z_]+_\d+\]$/.test(trimmed)) return _full;
+          return prefix + quote + registerToken("ENV_SECRET", trimmed) + endQuote;
+        }
+      );
+    }
 
     // 2. Built-in structured detectors
     DETECTORS.forEach((det) => {
@@ -152,7 +169,9 @@
     "- Mexico branch RFC: XAXX010101000 | Chile RUT: 76.123.456-K",
     "- Billing server IP: 192.168.42.18",
     "- OpenAI key: sk-proj-9kL2mN4pQ8rS1tU5vW7xY0zA3bC6dE",
-    "- GitHub token: ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ123456"
+    "- GitHub token: ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ123456",
+    "DATABASE_URL=postgres://admin:S3cr3tPass!@10.0.0.5:5432/prod_billing",
+    "WEBHOOK_SIGNING_SECRET=live_signing_9988776655"
   ].join("\n");
 
   global.PromptMaskEngine = {

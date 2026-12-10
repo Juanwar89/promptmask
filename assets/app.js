@@ -12,6 +12,7 @@
       proBtn: "Pro",
       detectLabel: "Mask:",
       optSecrets: "API Keys / Tokens",
+      optEnv: ".env / DB URLs",
       optEmails: "Emails",
       optTaxIds: "Tax / Gov IDs (NIT, RFC, RUT, SSN)",
       optPhones: "Phones",
@@ -24,6 +25,8 @@
       clearBtn: "Clear",
       tabMasked: "2. Safe for AI",
       tabRestore: "3. Restore AI Reply",
+      preserveRuleLabel: "Include AI instruction to keep [PLACEHOLDERS] intact on copy",
+      guideLink: "Privacy Guide",
       restoreInputLabel: "Paste the AI response containing [EMAIL_1], [ENTITY_1], etc.:",
       restoreOutputLabel: "Restored with real values (local only):",
       copyRestoredBtn: "Copy restored",
@@ -70,6 +73,7 @@
       proBtn: "Pro",
       detectLabel: "Ocultar:",
       optSecrets: "Llaves API / Tokens",
+      optEnv: ".env / URLs BD",
       optEmails: "Correos",
       optTaxIds: "NIT, RFC, RUT, SSN, CC",
       optPhones: "Teléfonos",
@@ -82,6 +86,8 @@
       clearBtn: "Limpiar",
       tabMasked: "2. Seguro para IA",
       tabRestore: "3. Restaurar Respuesta IA",
+      preserveRuleLabel: "Incluir instrucción para que la IA mantenga las [ETIQUETAS] intactas al copiar",
+      guideLink: "Guía de Privacidad",
       restoreInputLabel: "Pega aquí la respuesta de la IA con [EMAIL_1], [ENTITY_1], etc.:",
       restoreOutputLabel: "Restaurado con datos reales (solo local):",
       copyRestoredBtn: "Copiar restaurado",
@@ -263,6 +269,7 @@
 
     const res = Engine.maskText(byId("sourceInput").value, {
       secrets: byId("chkSecrets").checked,
+      envSecrets: byId("chkEnv").checked,
       emails: byId("chkEmails").checked,
       taxIds: byId("chkTaxIds").checked,
       phones: byId("chkPhones").checked,
@@ -310,10 +317,22 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function buildSafeCopyPayload() {
+    const body = byId("maskedOutput").value;
+    if (!body) return "";
+    const keepRule = byId("chkPreserveRule") && byId("chkPreserveRule").checked;
+    if (!keepRule || state.entries.length === 0) return body;
+    const note =
+      state.lang === "es"
+        ? "[Instrucción: mantén intactas las etiquetas entre corchetes como [EMAIL_1] o [ENTITY_1] en tu respuesta para restaurarlas localmente.]\n\n"
+        : "[Instruction: keep bracketed placeholders like [EMAIL_1] or [ENTITY_1] unchanged in your reply so I can restore them locally.]\n\n";
+    return note + body;
+  }
+
   function wireEvents() {
     byId("sourceInput").addEventListener("input", runMasking);
     byId("customTermsInput").addEventListener("input", runMasking);
-    ["chkSecrets", "chkEmails", "chkTaxIds", "chkPhones", "chkCards", "chkIps"].forEach((id) => {
+    ["chkSecrets", "chkEnv", "chkEmails", "chkTaxIds", "chkPhones", "chkCards", "chkIps"].forEach((id) => {
       byId(id).addEventListener("change", runMasking);
     });
     byId("aiReplyInput").addEventListener("input", runRestore);
@@ -336,7 +355,7 @@
     });
 
     byId("copyMaskedBtn").addEventListener("click", async () => {
-      const ok = await copyText(byId("maskedOutput").value);
+      const ok = await copyText(buildSafeCopyPayload());
       if (ok) showToast(tr("copiedSafeToast"));
     });
 
@@ -398,6 +417,7 @@
 
   global.PromptMaskApp = {
     getEntries: () => state.entries.slice(),
+    buildSafeCopyPayload: buildSafeCopyPayload,
     runMasking: runMasking,
     runRestore: runRestore
   };
