@@ -6,7 +6,7 @@
   const SALT = "PM-2026-V1";
   const FREE_CUSTOM_TERMS_LIMIT = 5;
   const FREE_BATCH_FILES_LIMIT = 1;
-  const PRO_CHECKOUT_URL = "https://ko-fi.com/juanwar89";
+  const PRO_CHECKOUT_URL = "https://ko-fi.com/s/d44c0c0ca7";
 
   function verifyChecksumKey(clean) {
     const m = /^PM-PRO-([A-Z0-9]{4})-([A-Z0-9]{2})([A-Z0-9]{2})$/.exec(clean);
