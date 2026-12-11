@@ -79,6 +79,10 @@
 
         <!-- Mode A: Safe Masked Output -->
         <div id="maskedView" class="pane-body">
+          <div id="leakReliefBanner" class="relief-banner is-hidden" role="status" aria-live="polite">
+            <span id="leakReliefText"></span>
+            <span id="leakLifetimePill" class="lifetime-pill"></span>
+          </div>
           <div class="subbar">
             <label class="chk-inline"><input type="checkbox" id="chkPreserveRule" checked> <span data-i18n="preserveRuleLabel">Include AI instruction to keep [PLACEHOLDERS] intact on copy</span></label>
           </div>
@@ -130,6 +134,7 @@
       <div class="feedback-strip is-hidden" id="postValueStrip">
         <span data-i18n="feedbackPrompt">Protected sensitive data before sending to AI?</span>
         <div class="feedback-links">
+          <button type="button" class="inline-pro-cta" id="inlineProUpgradeBtn">Unlock Unlimited Names &amp; Audit Log ($9) →</button>
           <a href="https://github.com/Juanwar89/promptmask" target="_blank" rel="noopener noreferrer" class="fb-link" data-i18n="starCta">★ Star on GitHub</a>
           <a href="https://github.com/Juanwar89/promptmask/issues/new?template=feedback_or_pattern.yml" target="_blank" rel="noopener noreferrer" class="fb-link" data-i18n="reportPatternCta">Suggest new ID pattern / Feedback</a>
         </div>

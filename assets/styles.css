@@ -359,3 +359,44 @@ body {
   z-index: 50;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
+
+.relief-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #ecfdf3;
+  border-bottom: 1px solid #a6f4c5;
+  color: #14532d;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.lifetime-pill {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #a6f4c5;
+  color: #166534;
+}
+
+.inline-pro-cta {
+  border: 1px solid var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inline-pro-cta:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+

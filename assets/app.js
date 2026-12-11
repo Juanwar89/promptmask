@@ -282,6 +282,53 @@
     byId("maskedOutput").value = res.maskedText;
     byId("maskedCountBadge").textContent =
       res.tokenCount + (state.lang === "es" ? " ocultos" : " masked");
+
+    const reliefBanner = byId("leakReliefBanner");
+    const reliefText = byId("leakReliefText");
+    const lifetimePill = byId("leakLifetimePill");
+    const inlineProBtn = byId("inlineProUpgradeBtn");
+
+    if (inlineProBtn) {
+      inlineProBtn.classList.toggle("is-hidden", Gate.isProUnlocked());
+      inlineProBtn.textContent =
+        state.lang === "es"
+          ? "¿Más de 5 nombres de clientes + auditoría JSON? Desbloquea Pro ($9) →"
+          : "Need 5+ client names & JSON compliance log? Unlock Pro ($9) →";
+    }
+
+    if (reliefBanner && reliefText && lifetimePill) {
+      let lifetime = 0;
+      try {
+        lifetime = parseInt(global.localStorage.getItem("pm_lifetime_protected") || "0", 10) || 0;
+      } catch (_err) {
+        lifetime = 0;
+      }
+      const prevCount = state.lastTokenCount || 0;
+      if (res.tokenCount > prevCount) {
+        lifetime += (res.tokenCount - prevCount);
+        try {
+          global.localStorage.setItem("pm_lifetime_protected", String(lifetime));
+        } catch (_err) {
+          // Ignore private-mode storage errors
+        }
+      }
+      state.lastTokenCount = res.tokenCount;
+
+      if (res.tokenCount > 0) {
+        reliefBanner.classList.remove("is-hidden");
+        reliefText.textContent =
+          state.lang === "es"
+            ? "🛡️ " + res.tokenCount + " dato(s) confidenciales bloqueados antes de subir a la nube · Seguro para copiar"
+            : "🛡️ " + res.tokenCount + " confidential item(s) blocked before leaving your PC · Safe to paste into AI";
+        lifetimePill.textContent =
+          state.lang === "es"
+            ? "Fugas evitadas en tu PC: " + lifetime
+            : "Total leaks prevented: " + lifetime;
+      } else {
+        reliefBanner.classList.add("is-hidden");
+      }
+    }
+
     renderVault();
     runRestore();
   }
@@ -394,6 +441,8 @@
     });
 
     byId("openProModalBtn").addEventListener("click", openProModal);
+    const inlineUpgrade = byId("inlineProUpgradeBtn");
+    if (inlineUpgrade) inlineUpgrade.addEventListener("click", openProModal);
     byId("closeProModalBtn").addEventListener("click", closeProModal);
     byId("proModal").addEventListener("click", (e) => {
       if (e.target === byId("proModal")) closeProModal();
