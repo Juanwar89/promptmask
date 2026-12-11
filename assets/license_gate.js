@@ -2,16 +2,35 @@
   "use strict";
 
   const STORAGE_KEY = "promptmask_pro_license_v1";
+  const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const SALT = "PM-2026-V1";
   const FREE_CUSTOM_TERMS_LIMIT = 5;
   const FREE_BATCH_FILES_LIMIT = 1;
   const PRO_CHECKOUT_URL = "https://ko-fi.com/juanwar89";
+
+  function verifyChecksumKey(clean) {
+    const m = /^PM-PRO-([A-Z0-9]{4})-([A-Z0-9]{2})([A-Z0-9]{2})$/.exec(clean);
+    if (!m) return false;
+    const body = m[1] + m[2];
+    const check = m[3];
+    const src = SALT + ":" + body;
+    let h = 5381;
+    for (let i = 0; i < src.length; i += 1) {
+      h = (Math.imul(h, 33) ^ src.charCodeAt(i)) >>> 0;
+    }
+    const c0 = ALPHABET[h % 36];
+    const c1 = ALPHABET[Math.floor(h / 36) % 36];
+    return check === (c0 + c1);
+  }
 
   function getSavedLicense() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.key && parsed.active) return parsed;
+      if (parsed && parsed.key && parsed.active && verifyChecksumKey(String(parsed.key).toUpperCase())) {
+        return parsed;
+      }
     } catch (_err) {
       // Ignore storage errors
     }
@@ -24,8 +43,8 @@
 
   function activateLocalLicenseKey(rawKey) {
     const key = String(rawKey || "").trim().toUpperCase();
-    if (!/^PM-PRO-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)) {
-      return { ok: false, message: "Invalid key format (expected PM-PRO-XXXX-XXXX)." };
+    if (!verifyChecksumKey(key)) {
+      return { ok: false, message: "Invalid license key or checksum (expected verified PM-PRO-XXXX-XXXX)." };
     }
     const payload = { key: key, active: true, activatedAt: new Date().toISOString() };
     try {

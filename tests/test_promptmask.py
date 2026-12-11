@@ -106,8 +106,8 @@ RUNNER_JS = r"""
 
     // 4. Pro license gate
     check("Pro_locked_by_default", window.PromptMaskGate.isProUnlocked() === false);
-    const bad = window.PromptMaskGate.activateLocalLicenseKey("BAD");
-    const good = window.PromptMaskGate.activateLocalLicenseKey("PM-PRO-AB12-CD34");
+    const bad = window.PromptMaskGate.activateLocalLicenseKey("PM-PRO-AB12-CD34");
+    const good = window.PromptMaskGate.activateLocalLicenseKey("PM-PRO-TEST-01G1");
     check("Pro_gate_works", bad.ok === false && good.ok === true && window.PromptMaskGate.isProUnlocked() === true);
 
     // 5. EN -> ES toggle
