@@ -9,6 +9,7 @@ import re
 import shutil
 import socketserver
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -203,6 +204,66 @@ class PromptMaskTestCase(unittest.TestCase):
             finally:
                 httpd.shutdown()
                 httpd.server_close()
+
+    def test_agent_skill_cli_mask_and_restore_roundtrip(self) -> None:
+        skill_md = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("name: promptmask", skill_md)
+        cli = ROOT / "scripts" / "mask_prompt.py"
+        self.assertTrue(cli.is_file())
+
+        raw_sample = (
+            "Client: Clinica del Sur S.A.S. (NIT: 901.442.810-3)\n"
+            "Contact: carlos@clinicadelsur.co | sk-ant-api03-abcdefghijklmnopqrstuvwx\n"
+            "DATABASE_URL=postgres://admin:S3cr3tPass!@10.0.0.5:5432/prod_billing\n"
+            "WEBHOOK_SIGNING_SECRET=whsec_99887766554433221100\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            in_file = Path(tmp) / "raw.txt"
+            masked_file = Path(tmp) / "masked.txt"
+            map_file = Path(tmp) / "map.json"
+            restored_file = Path(tmp) / "restored.txt"
+            in_file.write_text(raw_sample, encoding="utf-8")
+
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(cli),
+                    "mask",
+                    "--in",
+                    str(in_file),
+                    "--out",
+                    str(masked_file),
+                    "--map",
+                    str(map_file),
+                    "--terms",
+                    "Clinica del Sur S.A.S.",
+                ],
+                check=True,
+            )
+            masked_txt = masked_file.read_text(encoding="utf-8")
+            self.assertIn("[ENTITY_1]", masked_txt)
+            self.assertIn("[EMAIL_1]", masked_txt)
+            self.assertIn("[DB_URL_1]", masked_txt)
+            self.assertIn("[ENV_SECRET_1]", masked_txt)
+            self.assertNotIn("carlos@clinicadelsur.co", masked_txt)
+            self.assertNotIn("S3cr3tPass!", masked_txt)
+            self.assertNotIn("sk-ant-api03", masked_txt)
+
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(cli),
+                    "restore",
+                    "--in",
+                    str(masked_file),
+                    "--out",
+                    str(restored_file),
+                    "--map",
+                    str(map_file),
+                ],
+                check=True,
+            )
+            self.assertEqual(restored_file.read_text(encoding="utf-8"), raw_sample)
 
 
 if __name__ == "__main__":
